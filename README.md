@@ -1,51 +1,56 @@
 # 1.1 Be Consistent (Seja Consistente)
 
-> **Fase 1 — Escrevendo Codigo Limpo** | Roadmap: Software Design & Architecture
+> **Fase 1 — Escrevendo Código Limpo** | Roadmap: Software Design & Architecture
 
 ## O Conceito
 
-Consistencia significa seguir **as mesmas convencoes** em todo o projeto. Se voce escolheu um padrao, aplique em todo lugar.
+Consistência significa seguir **as mesmas convenções** em todo o projeto. Se você escolheu um padrão, aplique em todo lugar.
 
-**Analogia:** Pense numa cidade onde todas as ruas seguem o mesmo padrao de numeracao e sinalizacao. Voce navega intuitivamente. Agora imagine cada bairro com seu proprio sistema — caos. Consistencia no codigo reduz a carga cognitiva de quem le.
+**Analogia:** Pense numa cidade onde todas as ruas seguem o mesmo padrão de numeração e sinalização. Você navega intuitivamente. Agora imagine cada bairro com seu próprio sistema — caos. Consistência no código reduz a carga cognitiva de quem lê.
 
-## Onde Aplicar Consistencia
+## Onde Aplicar Consistência
 
-| Area                  | Exemplo Ruim                            | Exemplo Bom                          |
+| Área                  | Exemplo Ruim                            | Exemplo Bom                          |
 |-----------------------|-----------------------------------------|--------------------------------------|
-| Nomes de metodos      | `GetUser`, `fetchOrder`, `buscar_item`  | `GetUser`, `GetOrder`, `GetItem`     |
+| Nomes de métodos      | `GetUser`, `fetchOrder`, `buscar_item`  | `GetUser`, `GetOrder`, `GetItem`     |
 | Sufixo Async          | `SaveAsync`, `Load`, `ProcessData`      | `SaveAsync`, `LoadAsync`, `ProcessAsync` |
-| Tratamento de erros   | Exception aqui, null ali, Result acola  | Um padrao consistente em todo o projeto |
-| Lingua                | `BuscarUsuario`, `GetVehicle`           | Tudo em ingles OU tudo em portugues  |
-| Organizacao de pastas | Controller aqui, handler ali            | Mesma estrutura em todos os modulos  |
+| Tratamento de erros   | Exception aqui, null ali, Result acolá  | Um padrão consistente em todo o projeto |
+| Língua                | `BuscarUsuario`, `GetVehicle`           | Tudo em inglês OU tudo em português  |
+| Organização de pastas | Controller aqui, handler ali            | Mesma estrutura em todos os módulos  |
 
 ## Estrutura do Projeto
 
-```
+```text
 01-be-consistent/
-  Inconsistent/           # Exemplos do que NAO fazer
-    OrderService.cs       # Servico com nomenclatura inconsistente
-    ProductService.cs     # Servico com tratamento de erro inconsistente
+  Inconsistent/           # Exemplos do que NÃO fazer
+    OrderService.cs       # Serviço com nomenclatura inconsistente
+    ProductService.cs     # Serviço com tratamento de erro inconsistente
   Consistent/             # Os mesmos exemplos, reescritos de forma consistente
     OrderService.cs
     ProductService.cs
   README.md
 ```
 
-## Exemplos Reais do Codigo de Trabalho (Aiko)
+## Exemplos Reais do Código de Trabalho (Aiko)
 
-### Bom: Organizacao de Pastas Consistente
-O `trackit-server` segue o mesmo padrao em todos os modulos:
-```
+### Bom: Organização de Pastas Consistente
+
+O `trackit-server` segue o mesmo padrão em todos os módulos:
+
+```text
 Modules.*/
   Business/Contracts/Services/   -> Interfaces
-  Business/Services/             -> Implementacoes
-  Data/Contracts/Repositories/   -> Interfaces de repositorio
+  Business/Services/             -> Implementações
+  Data/Contracts/Repositories/   -> Interfaces de repositório
   Data/Model/                    -> Modelos de dados
 ```
-Quando voce entra em qualquer modulo (Forestry, FuelIntegration, Vallourec), ja sabe onde cada coisa esta.
 
-### Bom: Repositorio com Nomes Consistentes
-`StandRepository.cs` — todos os metodos usam o prefixo `Get`:
+Quando você entra em qualquer módulo (Forestry, FuelIntegration, Vallourec), já sabe onde cada coisa está.
+
+### Bom: Repositório com Nomes Consistentes
+
+`StandRepository.cs` — todos os métodos usam o prefixo `Get`:
+
 ```csharp
 GetByCode(...)
 GetAllByTrackItIds(...)
@@ -53,45 +58,51 @@ GetAllByCodes(...)
 ```
 
 ### Ruim: Mistura de Idiomas nos Nomes
-Alguns servicos usam portugues, outros ingles:
+
+Alguns serviços usam português, outros inglês:
+
 ```csharp
-// Portugues
+// Português
 public async Task<BuscarAbastecimentosResponse> Buscar(...)
 public async Task<AutenticarResponse> Autenticar(...)
 
-// Ingles (no mesmo projeto!)
+// Inglês (no mesmo projeto!)
 public Stand GetByCode(...)
 public IEnumerable<FuelingEvent> GetAllByRange(...)
 ```
 
 ### Ruim: Tratamento de Erros Inconsistente
-Servicos similares tratam "nao encontrado" de formas diferentes:
+
+Serviços similares tratam "não encontrado" de formas diferentes:
+
 ```csharp
-// AreaProductionService: lanca exception
+// AreaProductionService: lança exception
 if (assignment == null)
     throw new ValidationException(nameof(assignmentId), "Invalid assignment id");
 
 // SkidderPileService: retorna null
 if (skidderPile == null) return null;
 ```
-Quem le o codigo nunca sabe o que esperar — precisa verificar cada servico individualmente.
+
+Quem lê o código nunca sabe o que esperar — precisa verificar cada serviço individualmente.
 
 ## Regra de Ouro
 
-> **Nao importa QUAL padrao voce escolhe. Importa que voce SIGA o padrao escolhido.**
+> **Não importa QUAL padrão você escolhe. Importa que você SIGA o padrão escolhido.**
 >
-> PascalCase ou camelCase? Exceptions ou Result? Ingles ou portugues?
-> Qualquer escolha e valida — desde que seja a mesma em todo o projeto.
+> PascalCase ou camelCase? Exceptions ou Result? Inglês ou português?
+> Qualquer escolha é válida — desde que seja a mesma em todo o projeto.
 
-## Checklist para Consistencia
+## Checklist para Consistência
 
-- [ ] Todos os metodos seguem a mesma convencao de nomes?
-- [ ] Metodos async tem (ou nao tem) sufixo `Async` de forma uniforme?
-- [ ] O idioma e o mesmo em todo o projeto?
-- [ ] Erros sao tratados da mesma forma em servicos similares?
-- [ ] A estrutura de pastas se repete entre modulos?
-- [ ] Formatacao (indentacao, chaves, espacos) e uniforme?
+- [ ] Todos os métodos seguem a mesma convenção de nomes?
+- [ ] Métodos async têm (ou não têm) sufixo `Async` de forma uniforme?
+- [ ] O idioma é o mesmo em todo o projeto?
+- [ ] Erros são tratados da mesma forma em serviços similares?
+- [ ] A estrutura de pastas se repete entre módulos?
+- [ ] Formatação (indentação, chaves, espaços) é uniforme?
 
-## Referencia
+## Referência
+
 - Clean Code (Robert C. Martin) — Cap. 1 e 2
 - [Roadmap.sh — Clean Code](https://roadmap.sh/software-design-architecture)
